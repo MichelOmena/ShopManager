@@ -75,44 +75,43 @@ require_once '../layout/header.php';
 
     <?php
     if (isset($_FILES['csv_file']) && $_FILES['csv_file']['error'] === UPLOAD_ERR_OK) {
-        $arquivoCSV = $_FILES['csv_file']['tmp_name'];
-
-        //Abre o arquivo CSV
-        if (($handle = fopen($arquivoCSV, 'r')) !== false) {
-            //Ignora a primeira linha (cabecalho)
-            fgetcsv($handle);
-
-            //Prepara o SQL para inserção/atualização 
-            $sql = "INSERT INTO produtos (Referencia, EAN, Descricao, Categoria) VALUES (:referencia, :ean, :descricao, :categoria)ON DUPLICATE KEY UPDATE
-            EAN = :ean, Descricao = : descricao, Categoria = :categoria";
-
-            $stmt = $pdo->prepare($sql);
-
-            //Le cada linha CSV mudar a linha....
-            while (($linha = fgetcsv($handle, 1000, ',')) !== false) {
-                $referencia = $linha[0]; //ID do produto
-                $ean = $linha[1]; //EAN13
-                $descricao = $linha[2]; //Descricao
-                $categoria = $linha[3]; //Categoria
-
-                //Executa a inserção/atualizacao
-                $stmt->execute([
-                    ':referencia' => $referencia,
-                    ':ean' => $ean,
-                    ':descricao' => $descricao,
-                    ':categoria' => $categoria,
-                ]);
-            }
-
-            fclose($handle);
-            echo "Importação concluída com sucesso!";
+        $maxSize = 5 * 1024 * 1024;
+        if ($_FILES['csv_file']['size'] > $maxSize) {
+            echo "Erro: arquivo muito grande (máximo 5MB).";
         } else {
-            echo "Erro ao abrir o arquivo CSV.";
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $finfo->file($_FILES['csv_file']['tmp_name']);
+            if (!in_array($mimeType, ['text/plain', 'text/csv', 'application/csv', 'application/vnd.ms-excel'], true)) {
+                echo "Erro: tipo de arquivo inválido. Apenas CSV permitido.";
+            } else {
+                $arquivoCSV = $_FILES['csv_file']['tmp_name'];
+
+                if (($handle = fopen($arquivoCSV, 'r')) !== false) {
+                    fgetcsv($handle);
+
+                    $sql = "INSERT INTO produtos (Referencia, EAN, Descricao, Categoria) VALUES (:referencia, :ean, :descricao, :categoria) ON DUPLICATE KEY UPDATE
+                    EAN = VALUES(EAN), Descricao = VALUES(Descricao), Categoria = VALUES(Categoria)";
+
+                    $stmt = $db->prepare($sql);
+
+                    while (($linha = fgetcsv($handle, 1000, ',')) !== false) {
+                        if (count($linha) < 4) continue;
+                        $stmt->execute([
+                            ':referencia' => $linha[0],
+                            ':ean' => $linha[1],
+                            ':descricao' => $linha[2],
+                            ':categoria' => $linha[3],
+                        ]);
+                    }
+
+                    fclose($handle);
+                    echo "Importação concluída com sucesso!";
+                } else {
+                    echo "Erro ao abrir o arquivo CSV.";
+                }
+            }
         }
-    } else {
-        echo "Nenhum arquivo enviado.";
     }
-    
     ?>
 
     <!-- CDN fontawsome -->

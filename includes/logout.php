@@ -1,9 +1,9 @@
-<!-- logout-->
 <?php
 class Logout {
     public function logout() {
-        //Inicia a sessao 
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
         //Limpa a sessao
         $_SESSION = array();
