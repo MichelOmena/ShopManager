@@ -1,6 +1,15 @@
 <?php
 require_once 'config.php';
+require_once __DIR__ . '/../includes/auth_class.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (!isset($_SESSION['email'])) {
+    http_response_code(403);
+    echo "Acesso negado.";
+    exit;
+}
 
 //Caminho CSV
 $arquivoCSV = "data/catalogoondisc.csv/";
