@@ -1,2 +1,5 @@
 # Ignorar o arquivo .env
 .env
+
+# Ignorar o arquivo de segredos PHP
+Config/secrets.php

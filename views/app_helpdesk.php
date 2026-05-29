@@ -2,8 +2,6 @@
 //Criar um chatbot 'helpdesk' usando integrando com a OpenAI na aplicação
 ?>
 <?php
-use Dotenv\Dotenv;
-
 require_once '../Config/credentials_api.php'; //Include openai safe credentials
 require_once '../includes/config_cURL.php'; //Config cURL
 require_once '../Models/database.php'; // Carregar a classe de Banco de Dados (Database)
