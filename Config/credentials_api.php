@@ -1,20 +1,20 @@
 <?php
-// Responsible for my credentials for openAI API
-
-use Dotenv\Dotenv;
+// Responsible for credentials for the openAI API
+// Uses a PHP config file (Config/secrets.php) instead of .env / Dotenv
 
 function GetApiKey()
 {
-    // Inclua o autoload do Composer
-require_once __DIR__ . '/../vendor/autoload.php';
-// Carregar as variáveis de ambiente do arquivo .env
-$dotenv = Dotenv::createImmutable(__DIR__ . '/../');
-// Carrega as variáveis do arquivo .env
-$dotenv->load();
+    $secretsFile = __DIR__ . '/secrets.php';
 
-//Acessar a chave da API de forma segura
-return $_ENV['OPENAI_API_KEY'] ?? null;
+    if (file_exists($secretsFile)) {
+        $secrets = require $secretsFile;
+        if (isset($secrets['OPENAI_API_KEY'])) {
+            return $secrets['OPENAI_API_KEY'];
+        }
+    }
 
+    // Fallback: read from server-level environment variable
+    return $_ENV['OPENAI_API_KEY'] ?? getenv('OPENAI_API_KEY') ?: null;
 }
 
 
